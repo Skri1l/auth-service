@@ -11,9 +11,23 @@ steps:
     versionSpec: '3.11'
 
 - script: |
+    python -m pip install --upgrade pip
     pip install -r requirements.txt
-  displayName: 'Install dependencies'
+  displayName: Install dependencies
 
 - script: |
     pytest
-  displayName: 'Run tests'
+  displayName: Run tests
+
+- task: ArchiveFiles@2
+  inputs:
+    rootFolderOrFile: '.'
+    includeRootFolder: false
+    archiveType: zip
+    archiveFile: $(Build.ArtifactStagingDirectory)/app.zip
+
+- task: AzureWebApp@1
+  inputs:
+    azureSubscription: 'FreeSubUladzisIauCoolGuy'
+    appName: 'AppName2'
+    package: '$(Build.ArtifactStagingDirectory)/app.zip'
