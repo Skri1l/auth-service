@@ -1,7 +1,9 @@
 import logging
+import strawberry
+from fastapi import FastAPI
+from strawberry.fastapi import GraphQLRouter
 
 logging.basicConfig(level=logging.INFO)
-
 logger = logging.getLogger(__name__)
 
 users = {
@@ -23,3 +25,19 @@ def login(username, password):
 
     logger.info("Login successful")
     return "success"
+
+
+@strawberry.type
+class Query:
+    @strawberry.field
+    def login(self, username: str, password: str) -> str:
+        return login(username, password)
+
+
+schema = strawberry.Schema(query=Query)
+
+app = FastAPI()
+
+graphql_app = GraphQLRouter(schema)
+
+app.include_router(graphql_app, prefix="/graphql")
